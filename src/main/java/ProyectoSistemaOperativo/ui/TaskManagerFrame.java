@@ -56,7 +56,7 @@ public class TaskManagerFrame extends JFrame implements PropertyChangeListener {
     private ActionListener priorityListener;
 
     public TaskManagerFrame(KernelManager kernelManager) {
-        setTitle("System Guardians");
+        setTitle("administrador de tareas");
         setSize(1280, 720);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
@@ -70,11 +70,11 @@ public class TaskManagerFrame extends JFrame implements PropertyChangeListener {
         initUI();
         loadProcesses();
         startAutoRefresh();
-        initializeResources();
+
     }
 
     private void initUI() {
-        String[] columns = {"Nivel", "Criatura", "Ataque", "Vida", "Estado", "Clase"};
+        String[] columns = {"codigo REF", "proceso", "CPU", "RAM", "Estado", "Clase"};
         processTableModel = new DefaultTableModel(columns, 0) {
             @Override
             public boolean isCellEditable(int row, int column) {
@@ -119,17 +119,17 @@ public class TaskManagerFrame extends JFrame implements PropertyChangeListener {
             public void removeUpdate(javax.swing.event.DocumentEvent e) { applyFilters(); }
             public void insertUpdate(javax.swing.event.DocumentEvent e) { applyFilters(); }
         });
-        filterComboBox = new JComboBox<>(new String[]{"Todos", "Guardianes", "Aliados", "Enemigos"});
+        filterComboBox = new JComboBox<>(new String[]{"Todos", "importantes", "procesos", "Enemigos"});
         filterComboBox.setBackground(new Color(50, 50, 70));
         filterComboBox.setForeground(Color.WHITE);
         filterComboBox.addActionListener(e -> applyFilters());
-        sortComboBox = new JComboBox<>(new String[]{"Ninguno", "Nivel Ascendente", "Nivel Descendente", "Nombre Ascendente", "Nombre Descendente", "Ataque Descendente", "Vida Descendente"});
+        sortComboBox = new JComboBox<>(new String[]{"Ninguno", "codigo Ascendente", "codigo Descendente", "Nombre Ascendente", "Nombre Descendente", "cpu Descendente", "Ram Descendente"});
         sortComboBox.setBackground(new Color(50, 50, 70));
         sortComboBox.setForeground(Color.WHITE);
         sortComboBox.addActionListener(e -> applySorting());
-        searchPanel.add(new JLabel("Rastreador de Criaturas:"));
+        searchPanel.add(new JLabel("Buscar proceso:"));
         searchPanel.add(searchField);
-        searchPanel.add(new JLabel("Filtro de Clase:"));
+        searchPanel.add(new JLabel("Tipo de Proceso:"));
         searchPanel.add(filterComboBox);
         searchPanel.add(new JLabel("Ordenar por:"));
         searchPanel.add(sortComboBox);
@@ -198,32 +198,8 @@ public class TaskManagerFrame extends JFrame implements PropertyChangeListener {
         logger.info("Interfaz TaskManagerFrame inicializada.");
     }
 
-    private void initializeResources() {
-        // Cargar icono
-        try {
-            ImageIcon icon = new ImageIcon(TaskManagerFrame.class.getResource("/ProyectoSistemaOperativo/icono.png"));
-            setIconImage(icon.getImage());
-        } catch (Exception e) {
-            logger.error("Error al cargar el icono", e);
-        }
 
-        // Reproducir música después de que la ventana sea visible
-        SwingUtilities.invokeLater(() -> playAudio("/ProyectoSistemaOperativo/Undertale  fallen down 1 hour.wav"));
-    }
 
-    private void playAudio(String audioFilePath) {
-        try {
-            // Obtener el archivo de audio desde el classpath
-            File audioFile = new File(TaskManagerFrame.class.getResource(audioFilePath).toURI());
-            AudioInputStream audioStream = AudioSystem.getAudioInputStream(audioFile);
-            Clip clip = AudioSystem.getClip();
-            clip.open(audioStream);
-            clip.start();
-            logger.info("Reproduciendo audio: " + audioFilePath);
-        } catch (UnsupportedAudioFileException | IOException | LineUnavailableException | java.net.URISyntaxException e) {
-            logger.error("Error al reproducir el audio", e);
-        }
-    }
 
     private void loadProcesses() {
         List<OSProcess> processes = kernelManager.getProcesses();
@@ -233,7 +209,7 @@ public class TaskManagerFrame extends JFrame implements PropertyChangeListener {
             double cpuPercentValue = Math.min(cpuLoad * 100, 100.0); // Cap at 100%
             String cpuPercent = String.format("%.1f%%", cpuPercentValue);
             String type = getProcessType(process);
-            String creatureName = getCreatureName(process.getName());
+            String creatureName = getprocessName(process.getName());
             Object[] row = {
                     process.getProcessID(), // Nivel
                     creatureName, // Criatura
@@ -244,20 +220,20 @@ public class TaskManagerFrame extends JFrame implements PropertyChangeListener {
             };
             processTableModel.addRow(row);
         }
-        logger.info("Cargadas " + processes.size() + " criaturas en el reino.");
+        logger.info("Cargadas " + processes.size() + " procesos totales.");
     }
 
-    private String getCreatureName(String processName) {
-        // Map common processes to creature names
+    private String getprocessName(String processName) {
+
         switch (processName.toLowerCase()) {
-            case "chrome.exe": return "Dragón de Fuego";
-            case "explorer.exe": return "Guardián del Bosque";
-            case "svchost.exe": return "Espíritu Ancestral";
-            case "system": return "Rey de las Sombras";
-            case "idle": return "Espíritu Pacífico";
-            case "python.exe": return "Mago Oscuro";
-            case "java.exe": return "Caballero Místico";
-            case "steam.exe": return "Invocador";
+            case "chrome.exe": return "navegador";
+            case "explorer.exe": return "navegador";
+            case "svchost.exe": return "terceros";
+            case "system": return "Sistema";
+            case "idle": return "idle";
+            case "python.exe": return "lenguaje";
+            case "java.exe": return "lenguaje";
+            case "steam.exe": return "tienda virtual";
             default: return processName; // Keep original if not mapped
         }
     }
@@ -266,11 +242,11 @@ public class TaskManagerFrame extends JFrame implements PropertyChangeListener {
         int pid = process.getProcessID();
         String name = process.getName().toLowerCase();
         if (pid < 100) {
-            return "Guardianes";
+            return "importantes";
         } else if (name.contains("discord") || name.contains("word") || name.contains("excel") || name.contains("powerpoint") || name.contains("notepad") || name.contains("calc")) {
             return "Enemigos";
         } else {
-            return "Aliados";
+            return "procesos";
         }
     }
 
@@ -283,12 +259,12 @@ public class TaskManagerFrame extends JFrame implements PropertyChangeListener {
                 String name = entry.getStringValue(1).toLowerCase();
                 if (!name.contains(searchText)) return false;
 
-                if ("Guardianes".equals(filter)) {
+                if ("importantes".equals(filter)) {
                     String type = entry.getStringValue(5); // Tipo is column 5
-                    if (!"Guardianes".equals(type)) return false;
-                } else if ("Aliados".equals(filter)) {
+                    if (!"importantes".equals(type)) return false;
+                } else if ("procesos".equals(filter)) {
                     String type = entry.getStringValue(5); // Tipo is column 5
-                    if (!"Aliados".equals(type)) return false;
+                    if (!"procesos".equals(type)) return false;
                 } else if ("Enemigos".equals(filter)) {
                     String type = entry.getStringValue(5); // Tipo is column 5
                     if (!"Enemigos".equals(type)) return false;
@@ -340,12 +316,12 @@ public class TaskManagerFrame extends JFrame implements PropertyChangeListener {
             double cpuPercentValue = Math.min(cpuLoad * 100, 100.0); // Cap at 100%
             String cpuPercent = String.format("%.1f%%", cpuPercentValue);
             String type = getProcessType(p);
-            String creatureName = getCreatureName(p.getName());
+            String processName = getprocessName(p.getName());
             model.addRow(new Object[]{
-                    p.getProcessID(), // Nivel
-                    creatureName, // Criatura
-                    cpuPercent, // Ataque
-                    formatBytes(p.getResidentSetSize()), // Vida
+                    p.getProcessID(),
+                    processName,
+                    cpuPercent,
+                    formatBytes(p.getResidentSetSize()), // ram
                     p.getState().name(), // Estado
                     type // Clase
             });
@@ -400,7 +376,7 @@ public class TaskManagerFrame extends JFrame implements PropertyChangeListener {
         if (selectedPid != -1) {
             boolean success = kernelManager.terminateProcess(selectedPid);
             if (success) {
-                JOptionPane.showMessageDialog(this, "Proceso terminado exitosamente. ¡Has ganado 10 puntos de experiencia!", "Éxito", JOptionPane.INFORMATION_MESSAGE);
+                JOptionPane.showMessageDialog(this, "Proceso terminado exitosamente.", "Éxito", JOptionPane.INFORMATION_MESSAGE);
                 loadProcesses(); // Recargar la lista de procesos
                 selectedPid = -1;
                 updateProcessInfo(selectedPid);
@@ -479,10 +455,10 @@ public class TaskManagerFrame extends JFrame implements PropertyChangeListener {
             case "Nombre Descendente":
                 sortKeys.add(new RowSorter.SortKey(1, SortOrder.DESCENDING));
                 break;
-            case "Ataque Descendente":
+            case "Cpu Descendente":
                 sortKeys.add(new RowSorter.SortKey(2, SortOrder.DESCENDING));
                 break;
-            case "Vida Descendente":
+            case "Ram Descendente":
                 sortKeys.add(new RowSorter.SortKey(3, SortOrder.DESCENDING));
                 break;
             case "Ninguno":

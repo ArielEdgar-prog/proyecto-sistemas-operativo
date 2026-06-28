@@ -79,15 +79,15 @@ public class RealTimeChartsFrame extends JFrame {
 
         // Gráfico de CPU General
         JPanel cpuPanel = createCpuChartPanel();
-        tabbedPane.addTab("Poder del Reino", cpuPanel);
+        tabbedPane.addTab("CPU", cpuPanel);
 
         // Gráfico de RAM General
         JPanel memoryPanel = createMemoryChartPanel();
-        tabbedPane.addTab("Energía Vital", memoryPanel);
+        tabbedPane.addTab("Ram", memoryPanel);
 
         // Gráfico de CPU por Proceso
         JPanel processCpuPanel = createProcessCpuChartPanel();
-        tabbedPane.addTab("Poder de Criatura", processCpuPanel);
+        tabbedPane.addTab("CPU consumido", processCpuPanel);
 
         add(tabbedPane, BorderLayout.CENTER);
 
@@ -108,7 +108,7 @@ public class RealTimeChartsFrame extends JFrame {
         TimeSeriesCollection dataset = new TimeSeriesCollection(cpuSeries);
 
         JFreeChart chart = ChartFactory.createTimeSeriesChart(
-                "Poder de Ataque del Reino",
+                "CPU",
                 "Tiempo",
                 "Porcentaje (%)",
                 dataset,
@@ -156,7 +156,7 @@ public class RealTimeChartsFrame extends JFrame {
         TimeSeriesCollection dataset = new TimeSeriesCollection(processCpuSeries);
 
         JFreeChart chart = ChartFactory.createTimeSeriesChart(
-                "Poder de Ataque de la Criatura Seleccionada",
+                "CPU proceso",
                 "Tiempo",
                 "Porcentaje (%)",
                 dataset,

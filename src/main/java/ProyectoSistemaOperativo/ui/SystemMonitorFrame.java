@@ -106,9 +106,9 @@ public class SystemMonitorFrame extends JFrame {
 
     private JPanel createCpuPanel() {
         JPanel panel = new JPanel(new BorderLayout());
-        panel.setBorder(BorderFactory.createTitledBorder("Poder del Reino"));
+        panel.setBorder(BorderFactory.createTitledBorder("ADT"));
 
-        cpuLabel = new JLabel("Poder del Reino: Calculando...");
+        cpuLabel = new JLabel("ADT: Calculando...");
         cpuProgressBar = new JProgressBar(0, 100);
         cpuProgressBar.setStringPainted(true);
 
@@ -120,9 +120,9 @@ public class SystemMonitorFrame extends JFrame {
 
     private JPanel createMemoryPanel() {
         JPanel panel = new JPanel(new BorderLayout());
-        panel.setBorder(BorderFactory.createTitledBorder("Energía Vital"));
+        panel.setBorder(BorderFactory.createTitledBorder("RAM"));
 
-        memoryLabel = new JLabel("Energía Vital: Calculando...");
+        memoryLabel = new JLabel("RAM: Calculando...");
         memoryProgressBar = new JProgressBar(0, 100);
         memoryProgressBar.setStringPainted(true);
         memoryDetailsLabel = new JLabel("Total: -- | Usada: -- | Disponible: --");

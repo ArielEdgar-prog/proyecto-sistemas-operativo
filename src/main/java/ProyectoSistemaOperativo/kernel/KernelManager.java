@@ -29,7 +29,6 @@ public class KernelManager {
     }
 /**
  * Obtiene una lista ordenada por el PID de los procesos
- * aja eso
  */
 public List<OSProcess> getProcesses() {
     List<OSProcess> processList = os.getProcesses();

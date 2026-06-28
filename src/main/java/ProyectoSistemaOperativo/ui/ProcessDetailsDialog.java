@@ -43,8 +43,16 @@ public class ProcessDetailsDialog extends JDialog {
         gbc.anchor = GridBagConstraints.WEST;
 
         // Labels para los detalles
-        String[] labels = {"Nombre de la Criatura:", "Ruta del Ejecutable:", "Nivel:", "Parent Nivel:", "Poder de Ataque:", "Vida:", "Tiempo de Invocación:", "Estado:"};
-        JTextField[] fields = new JTextField[labels.length];
+        String[] labels = {
+                "Nombre del Proceso:",
+                "Ruta del Ejecutable:",
+                "Identificador (PID):",
+                "Proceso Padre (PPID):",
+                "Uso de CPU:",
+                "Memoria RAM Asignada:",
+                "Tiempo de Ejecución:",
+                "Estado del Proceso:"
+        };        JTextField[] fields = new JTextField[labels.length];
 
         for (int i = 0; i < labels.length; i++) {
             gbc.gridx = 0;
